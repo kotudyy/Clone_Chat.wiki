@@ -115,3 +115,34 @@ DiffUtil.ItemCallback을 사용하면 list를 adapter에 따로 전달하지 않
 adapter.differ.submitlist(리사이클러뷰 데이터)
 ~~~
 처럼 differ의 함수를 이용하고 viewHolder 내에서는 differ.currentList로 submitList() 로 전달받은 list에 접근할 수 있다.
+
+## 버튼 중복클릭 방지
+리사이클러뷰 항목을 빠르게 두 번 누르면 종종 앱이 죽는 일이 발생한다. 이를 해결하기 위해, 항목이 눌려서 이벤트를 완료하는 시점까지 중복클릭을 방지할 방법이 필요하다.
+
+여러 방법이 있지만, 코틀린 확장 함수를 이용하는 방법이 제일 간단해 보인다.
+~~~
+class OnSingleClickListener(private val onSingleClick: (View) -> Unit) : View.OnClickListener {
+    companion object {
+        private const val CLICK_INTERVAL = 500
+    }
+
+    private var lastClickedTime: Long = 0L
+
+    override fun onClick(v: View?) {
+        if (isSafe() && v != null) {
+            lastClickedTime = System.currentTimeMillis()
+            onSingleClick(v)
+        }  
+    }
+
+    private fun isSafe(): Boolean {
+        return System.currentTimeMillis() - lastClickedTime > CLICK_INTERVAL
+    }
+}
+
+fun View.setOnSingleClickListener(onSingleClick: (View) -> Unit) {
+    val singleClickListener = OnSingleClickListener { onSingleClick(it) }
+    setOnClickListener(singleClickListener)
+}
+~~~
+View에 setOnClickListener 대신 setOnSingleClickListener를 사용하면 된다.
