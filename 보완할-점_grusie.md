@@ -112,6 +112,7 @@ CoroutineScope(Dispatchers.IO).async {
 
 - Theme와 style을 사용해서, 다크모드 일 때의 디자인도 구현 할 것
 - size, margin, padding 등 dimen으로 처리 할 것
+- 아이콘 등을 png 파일이 아닌 xml파일을 사용 할 것
 
 ## 개인정보처리(토큰)
 
